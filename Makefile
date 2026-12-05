@@ -46,7 +46,7 @@ check: ## What CI checks: lint, types, tests, OpenAPI drift, screens tests + bui
 	uv run mypy
 	uv run pytest
 	uv run python -m waffle_pos.openapi --check
-	cd frontend && { [ -d node_modules ] || npm ci; } && npm test && npm run build
+	cd frontend && { [ package-lock.json -ot node_modules/.package-lock.json ] || npm ci; } && npm test && npm run build
 
 backup: ## Save a copy of the live database to backups/ (safe while the POS is running)
 	@mkdir -p $(BACKUPS)
