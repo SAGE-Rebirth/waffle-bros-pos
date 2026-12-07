@@ -20,7 +20,7 @@ A locally hosted point-of-sale and revenue-target dashboard for one waffle shop 
 
 ## Commands
 
-The Makefile has exactly seven targets, on purpose (the owner asked for a small one): `make up`, `down`, `logs`, `dev`, `check`, `backup`, `pin-reset`. Don't add more without asking; use the plain commands. Underneath:
+The Makefile has exactly nine targets, on purpose (the owner asked for a small one): `make up`, `down`, `logs`, `dev`, `check`, `backup`, `pin-reset`, `clean`, `reset` (`clean` must never delete shop data; `reset` also deletes the data volumes, so it must keep its typed confirmation, and never run it without the owner asking; `up` runs `check` first if `.venv` or `node_modules` is missing and uv + npm are installed). Don't add more without asking; use the plain commands. Underneath:
 
 ```bash
 uv sync                                   # .venv with dev tools

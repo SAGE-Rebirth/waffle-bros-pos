@@ -74,7 +74,7 @@ waffle-bros-pos/
 │       └── pages/             Billing.jsx, Dashboard.jsx, DayEnd.jsx, Admin.jsx
 ├── tests/                     pytest: conftest.py, test_api, test_modules, test_analytics, test_targets, test_sheets, test_openapi
 ├── docs/                      API.md, openapi.json (generated), ARCHITECTURE.md, SECURITY.md, this file, screenshots
-├── Makefile                   the seven everyday commands (`make`)
+├── Makefile                   the nine everyday commands (`make`)
 ├── Dockerfile                 the `api` image (FastAPI only, no screens)
 ├── compose.yaml               `web` (nginx, port 4000) + `api` (internal), pos-data volume, read-only hardened containers
 ├── compose.dev.yaml           `make dev` override: uvicorn --reload, Vite hot reload, its own pos-dev-data volume
@@ -96,18 +96,20 @@ uv run pre-commit install        # ruff, ruff-format, mypy and pytest before eac
 
 ### Make targets
 
-`make` on its own (or `make help`) lists them. There are seven on purpose; anything else is one of
+`make` on its own (or `make help`) lists them. There are nine on purpose; anything else is one of
 the plain commands below.
 
 | Target | What it does |
 | --- | --- |
-| `make up` | `docker compose up -d --build --wait`: build and start `web` + `api`, POS on http://localhost:4000 |
+| `make up` | `docker compose up -d --build --wait`: build and start `web` + `api`, POS on http://localhost:4000. If `.venv` or `frontend/node_modules` is missing, runs `make check` first and stops if it fails (skipped when uv or npm is not installed) |
 | `make down` | stop both (data stays in the `pos-data` volume) |
 | `make logs` | follow both services' logs |
 | `make dev` | live-reload copy in Docker (project `waffle-bros-dev`, own `pos-dev-data` volume): screens with hot reload on http://localhost:5173, API with auto-reload on :8000 (`/docs`). Ctrl+C stops it |
 | `make check` | ruff, ruff format, mypy, pytest, `openapi --check` and the screens build. Run it before pushing |
 | `make backup` | copy the live database out of the `api` container into `backups/` with SQLite's backup API (safe while billing) |
 | `make pin-reset` | stop `api`, forget the admin PIN so it goes back to 1234, start `api` again (see [Troubleshooting](#troubleshooting)) |
+| `make clean` | delete caches, coverage, `frontend/dist`, `.venv` and `node_modules` (never `data/`, `data-demo/` or `backups/`) |
+| `make reset` | **deletes all sales data**: after you type `reset`, runs `make clean`, then `docker compose down --rmi all --volumes` for the POS and the dev project. `backups/` stays |
 
 ### The commands underneath
 

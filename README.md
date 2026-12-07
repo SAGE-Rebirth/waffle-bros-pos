@@ -56,17 +56,19 @@ Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) on the
 
 | Command | What it does |
 | --- | --- |
-| `make up` | Build and start the POS on http://localhost:4000. Run it again after every `git pull`. |
+| `make up` | Build and start the POS on http://localhost:4000. Run it again after every `git pull`. If `.venv` or `node_modules` is missing it runs `make check` first, and stops if that fails (skipped on a computer without uv and npm). |
 | `make down` | Stop the POS. Your data stays. |
 | `make logs` | Follow what both services are doing. |
 | `make dev` | A live-reload copy for working on the code (see [Development](#development)). |
 | `make check` | Everything CI checks: lint, types, tests, OpenAPI drift and the screens build. |
 | `make backup` | Save a copy of the live database into `backups/`, safe while billing. |
 | `make pin-reset` | Forget the admin PIN, so it goes back to 1234. |
+| `make clean` | Delete caches, builds, `.venv` and `node_modules`. Your data and the running POS stay. |
+| `make reset` | **Deletes all sales data.** Asks first, then runs `make clean` and removes the containers, images and data volumes (dev ones too). Run `make backup` before it; files in `backups/` stay. |
 
 The POS is at http://localhost:4000 (and on tablets via the computer's Wi-Fi address), with the API docs at http://localhost:4000/docs. It restarts by itself after a reboot.
 
-- **Data** lives in the Docker volume `pos-data` (`/data/waffle-bros.db` inside `api`) and survives rebuilds and updates. Download a copy any time from **Admin → Backup**, or run `make backup`.
+- **Data** lives in the Docker volume `pos-data` (`/data/waffle-bros.db` inside `api`) and survives rebuilds and updates; only `make reset` deletes it. Download a copy any time from **Admin → Backup**, or run `make backup`.
 - **Google Sheet sync** needs no files: it is set up entirely in **Admin → Modules → Google Sheet sync** (see [Google Sheet sync](#google-sheet-sync)).
 - **Time zone:** `WB_TIMEZONE` under `api` in `compose.yaml` (default Asia/Kolkata).
 - **Hardened containers:** both run as non-root users with a read-only file system, no extra Linux capabilities and no privilege escalation.
@@ -157,7 +159,7 @@ src/waffle_pos/
 tests/              pytest: API, target maths, analytics, Sheets sync (mocked)
 frontend/           React + Vite screens, and their image (Dockerfile, nginx.conf)
 docs/               API, architecture, implementation guide, security
-Makefile            the seven everyday commands (`make`)
+Makefile            the nine everyday commands (`make`)
 Dockerfile          the api image
 compose.yaml        the web + api services; compose.dev.yaml adds live reload for `make dev`
 ```
