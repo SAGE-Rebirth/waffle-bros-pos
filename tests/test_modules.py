@@ -216,7 +216,7 @@ def test_migration_moves_flat_settings_into_modules(tmp_path: Path) -> None:
     with engine.begin() as conn:
         cfg.attributes["connection"] = conn
         command.downgrade(cfg, "0001")
-        rows: dict[str, str] = dict(conn.execute(sa.text("SELECT key, value FROM settings")).tuples().all())
+        rows = {r.key: r.value for r in conn.execute(sa.text("SELECT key, value FROM settings"))}
     assert rows["shop_name"] == "WB Kolar"
     assert rows["sheets_enabled"] == "1"
     engine.dispose()

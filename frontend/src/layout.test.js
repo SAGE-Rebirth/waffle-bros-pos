@@ -122,7 +122,21 @@ test('load survives broken JSON and blocked storage', () => {
   const blocked = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
   assert.deepEqual(loadLayout(blocked), defaultLayout());
   assert.equal(saveLayout(moveCard(defaultLayout(), 'payments', 0), blocked), false);
-  assert.deepEqual(loadLayout(undefined), defaultLayout());
+  assert.deepEqual(loadLayout(null), defaultLayout());
+});
+
+test('load and save survive a browser where reading localStorage throws', (t) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() { throw new Error('SecurityError'); },
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  });
+  assert.deepEqual(loadLayout(), defaultLayout());
+  assert.equal(saveLayout(moveCard(defaultLayout(), 'payments', 0)), false);
 });
 
 test('snapWidth picks the nearest allowed width', () => {

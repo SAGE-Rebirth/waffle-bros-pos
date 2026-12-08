@@ -148,8 +148,10 @@ export const heightLabel = (h) => (h == null ? 'Auto height' : `${h}px tall`);
 export const cardTitle = (id) => BY_ID.get(id)?.title ?? id;
 
 // Storage can be blocked (private mode, kiosk policies): then the layout lasts until reload.
-export function loadLayout(storage = globalThis.localStorage) {
+// Just reading `localStorage` can throw, so the default is looked up inside the try.
+export function loadLayout(store) {
   try {
+    const storage = store === undefined ? globalThis.localStorage : store;
     const raw = storage?.getItem(LAYOUT_KEY);
     return sanitize(raw ? JSON.parse(raw) : null);
   } catch {
@@ -157,8 +159,9 @@ export function loadLayout(storage = globalThis.localStorage) {
   }
 }
 
-export function saveLayout(layout, storage = globalThis.localStorage) {
+export function saveLayout(layout, store) {
   try {
+    const storage = store === undefined ? globalThis.localStorage : store;
     if (isDefault(layout)) storage?.removeItem(LAYOUT_KEY);
     else storage?.setItem(LAYOUT_KEY, JSON.stringify(layout));
     return true;

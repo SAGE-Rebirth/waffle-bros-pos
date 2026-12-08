@@ -198,7 +198,7 @@ def test_odd_new_pins_are_refused(client: TestClient, new_pin: str) -> None:
     ],
 )
 def test_odd_tokens_are_401_not_500(client: TestClient, authorization: bytes) -> None:
-    r = client.get("/api/admin/modules", headers={"Authorization": authorization})
+    r = client.get("/api/admin/modules", headers={b"Authorization": authorization})
     assert (r.status_code, r.json()) == (401, {"error": "Admin PIN required"})
 
 
