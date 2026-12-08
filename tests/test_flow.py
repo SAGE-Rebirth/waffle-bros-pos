@@ -23,7 +23,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
 
-import httpx
+import httpx2
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -52,8 +52,8 @@ def api_operations(app: FastAPI) -> dict[tuple[str, str], Json]:
     return {(m.upper(), path): op for path, ops in schema["paths"].items() for m, op in ops.items()}
 
 
-def _recorder(app: FastAPI) -> Callable[[httpx.Response], None]:
-    """An httpx response hook that records which API route answered, when it answered successfully."""
+def _recorder(app: FastAPI) -> Callable[[httpx2.Response], None]:
+    """An httpx2 response hook that records which API route answered, when it answered successfully."""
     ops = api_operations(app)
     # Literal paths before templated ones, so /api/items/reorder never counts as /api/items/{item_id}.
     patterns = sorted(
@@ -64,7 +64,7 @@ def _recorder(app: FastAPI) -> Callable[[httpx.Response], None]:
         key=lambda p: p[1].count("{"),
     )
 
-    def hook(response: httpx.Response) -> None:
+    def hook(response: httpx2.Response) -> None:
         method, url_path = response.request.method, response.request.url.path
         for op_method, path, regex in patterns:
             if op_method == method and regex.match(url_path):
@@ -103,7 +103,7 @@ def _track_run(request: pytest.FixtureRequest) -> None:
     RAN.add(request.node.originalname)
 
 
-def ok(r: httpx.Response, status: int = 200) -> Any:
+def ok(r: httpx2.Response, status: int = 200) -> Any:
     """Assert the status (showing the body when it's wrong) and return the JSON body."""
     assert r.status_code == status, f"{r.request.method} {r.request.url}: {r.status_code} {r.text}"
     return r.json()

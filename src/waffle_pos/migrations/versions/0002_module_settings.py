@@ -36,7 +36,7 @@ MAP: dict[str, tuple[str, str, type]] = {
 
 def upgrade() -> None:
     bind = op.get_bind()
-    rows = dict(bind.execute(sa.select(settings.c.key, settings.c.value)).tuples().all())
+    rows = dict(bind.execute(sa.select(settings.c.key, settings.c.value)).all())
     modules: dict[str, dict[str, object]] = {}
     for key, (module, field, conv) in MAP.items():
         if key in rows and rows[key] not in (None, ""):
